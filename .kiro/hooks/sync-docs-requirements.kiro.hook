@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "name": "Sync Documentation with Requirements",
+  "description": "Monitors changes to requirements and specification files and ensures that tech.md, product.md, and other related documentation files are updated accordingly to maintain consistency across the repository",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "requirements.txt",
+      "package.json",
+      "README.md",
+      "*.spec.md",
+      "*requirements*",
+      "*specification*",
+      "*spec*"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Requirements or specifications have been updated. Please review the changes and update tech.md, product.md, structure.md, and any other related documentation files to ensure they accurately reflect the new requirements. Check for consistency in technology stack, architecture decisions, feature requirements, and implementation guidelines across all documentation."
+  }
+}

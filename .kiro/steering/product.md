@@ -2,59 +2,75 @@
 inclusion: always
 ---
 
-# AI Feedback Platform - Product Guidelines
+# AI Feedback Platform - Product Rules
 
-## Core Features & Requirements
+## Core Feature Requirements
 
-### Feedback Collection
-- Form must validate comment field is required before submission
-- Provide immediate confirmation after successful submission
-- Keep UI minimal and intuitive
+### Feedback Form (`FeedbackForm.jsx`)
+- MUST validate comment field as required before submission
+- MUST show loading state during submission
+- MUST display success confirmation after submission
+- MUST clear form after successful submission
+- MUST handle and display validation errors
 
-### AI Analysis Pipeline
-- Process feedback for sentiment analysis and topic extraction
-- Generate actionable recommendations
-- Execute asynchronously after feedback storage
-- Cache results to avoid reprocessing identical feedback
+### AI Processing Pipeline (`feedback_pipeline.py`)
+- MUST process feedback asynchronously (non-blocking)
+- MUST generate: sentiment score, topic tags, actionable recommendations
+- MUST cache results by feedback content hash to avoid reprocessing
+- MUST handle processing failures gracefully without breaking storage
 
-### Dashboard & Insights
-- Display tabular feedback list with pagination
-- Show visual analytics for sentiment patterns and trends
-- Aggregate insights across all feedback entries
-- Update in real-time as new feedback is processed
+### Dashboard Display (`FeedbackList.jsx`, `InsightsPanel.jsx`)
+- MUST show feedback in reverse chronological order (newest first)
+- MUST implement pagination for performance (10 items per page)
+- MUST display processing status for each feedback entry
+- MUST update insights in real-time when new analysis completes
 
-## Data Flow Requirements
+## Data Flow Architecture
 
-1. **Submission**: React form → FastAPI validation → SQLite storage
-2. **Processing**: Trigger async AI pipeline after storage
-3. **Analysis**: Generate sentiment, topics, and recommendations
-4. **Storage**: Save analysis results to database
-5. **Display**: Frontend retrieves and displays feedback + insights
+**Required Flow**: Form Submission → Validation → Storage → Async AI Processing → Results Storage → UI Update
 
-## Business Rules
+1. Frontend validates and submits to `/api/feedback` POST endpoint
+2. Backend validates, stores in SQLite, returns immediate success
+3. Background task triggers AI pipeline processing
+4. Analysis results stored with foreign key to original feedback
+5. Frontend polls or receives updates for new insights
+
+## Business Logic Rules
 
 ### Data Integrity
-- Feedback entries are immutable once submitted
-- All feedback must pass validation before processing
-- System must handle concurrent submissions gracefully
+- Feedback entries are immutable once stored (no updates/deletes)
+- AI analysis results are versioned (allow reprocessing with improved models)
+- All database operations must use transactions for consistency
 
-### Performance Standards
-- AI processing must be non-blocking
-- Form submission should be immediate (< 500ms)
-- Dashboard should load within 2 seconds
-- Error states must be user-friendly and informative
+### Performance Requirements
+- Form submission response: < 500ms
+- Dashboard initial load: < 2 seconds
+- AI processing: async, no user blocking
+- Error states: user-friendly messages, no technical details exposed
 
-### Feature Priorities
-1. Basic feedback collection and storage
-2. Simple AI sentiment analysis
-3. Dashboard with feedback list
-4. Advanced analytics and insights
-5. Complex visualizations and reporting
+### State Management Patterns
+- Use React Context for global feedback state
+- Separate loading states for submission vs. analysis
+- Implement optimistic updates for better UX
+- Cache API responses to minimize database queries
 
-## Implementation Guidelines
+## Implementation Standards
 
-- Build modular, testable components
-- Separate UI logic from business logic
-- Use async/await patterns for AI processing
-- Implement proper error handling at all levels
-- Ensure responsive design for all screen sizes
+### Error Handling
+- Frontend: Display user-friendly error messages
+- Backend: Log detailed errors, return generic messages
+- AI Pipeline: Retry failed processing up to 3 times
+- Database: Handle connection failures with exponential backoff
+
+### Code Patterns
+- Components must be pure functions with clear prop interfaces
+- API endpoints must validate input with Pydantic models
+- Database queries must use parameterized statements
+- Async operations must include proper timeout handling
+
+### Feature Development Priority
+1. Basic CRUD operations for feedback
+2. Simple sentiment analysis (positive/negative/neutral)
+3. Topic extraction using keyword analysis
+4. Advanced analytics and trend visualization
+5. Real-time updates and notifications

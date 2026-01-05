@@ -17,6 +17,13 @@
 - **ORM**: SQLAlchemy (recommended for FastAPI integration)
 - **Location**: Local file-based storage for development
 
+## AI Processing
+- **Sentiment Analysis**: VADER Sentiment (vaderSentiment)
+- **NLP Processing**: spaCy for tokenization and named entity recognition
+- **Topic Extraction**: scikit-learn TF-IDF + clustering algorithms
+- **Text Processing**: NLTK for additional utilities
+- **Advanced Models**: Transformers (Hugging Face) - optional for enhanced sentiment analysis
+
 ## Development Environment
 - **Containerization**: Docker with docker-compose
 - **Environment Variables**: 
@@ -46,6 +53,10 @@ cd server && pip install -r requirements.txt
 
 # Backend database dependencies (if not in requirements.txt)
 cd server && pip install sqlalchemy sqlite3
+
+# AI/NLP dependencies (if not in requirements.txt)
+cd server && pip install spacy vaderSentiment scikit-learn nltk
+cd server && python -m spacy download en_core_web_sm
 ```
 
 ## Build Configuration
